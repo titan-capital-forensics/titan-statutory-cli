@@ -1,5 +1,7 @@
 # TITAN Statutory Gate CLI
 
+[![OpenChain ISO/IEC 5230:2020](https://img.shields.io/badge/OpenChain-ISO%2FIEC%205230%3A2020%20Conformant-006699.svg)](https://github.com/titan-capital-forensics/.github/blob/main/OPEN_SOURCE_COMPLIANCE_PROGRAM.md) [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+
 Zero-dependency statutory applicability diagnostics CLI published by **TITAN Capital Forensics LLC** (`Registered Jurisdiction: Albuquerque, New Mexico, USA`).
 
 ## Security & Portability Architecture
