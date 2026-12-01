@@ -1,0 +1,10 @@
+version = 1
+SPDX-PackageName = "titan-statutory-cli"
+SPDX-PackageSupplier = "TITAN Capital Forensics LLC <audit@titancapitalforensics.com>"
+SPDX-PackageDownloadLocation = "https://github.com/titan-capital-forensics/titan-statutory-cli"
+
+[[annotations]]
+path = ["**"]
+precedence = "aggregate"
+SPDX-FileCopyrightText = "2026 TITAN Capital Forensics LLC"
+SPDX-License-Identifier = "MIT"
