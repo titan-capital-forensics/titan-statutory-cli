@@ -240,14 +240,18 @@ def verify_ed25519(
         try:
             from cryptography.exceptions import InvalidSignature, UnsupportedAlgorithm
             from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
-            Ed25519PublicKey.from_public_bytes(pub_raw).verify(sig_raw, msg_bytes)
-            return True
-        except (ImportError, UnsupportedAlgorithm):
+        except ImportError:
             pass
-        except InvalidSignature:
-            return False
-        except Exception:
-            return False
+        else:
+            try:
+                Ed25519PublicKey.from_public_bytes(pub_raw).verify(sig_raw, msg_bytes)
+                return True
+            except UnsupportedAlgorithm:
+                pass
+            except InvalidSignature:
+                return False
+            except Exception:
+                return False
         a_pt = _ed_point_decompress(pub_raw)
         r_pt = _ed_point_decompress(r_bytes)
         if a_pt is None or r_pt is None:
