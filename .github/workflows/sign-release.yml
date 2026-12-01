@@ -2,7 +2,7 @@
 #
 # SPDX-License-Identifier: MIT
 
-name: Sign Release Artifacts (Sigstore Cosign)
+name: Sign Release Artifacts (Sigstore Cosign + SLSA Level 3)
 
 on:
   release:
@@ -24,7 +24,9 @@ jobs:
     permissions:
       contents: write
       id-token: write
-      attestations: write
+    outputs:
+      tag: ${{ steps.prep.outputs.tag }}
+      hashes: ${{ steps.prep.outputs.hashes }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
@@ -36,6 +38,7 @@ jobs:
         uses: sigstore/cosign-installer@d7d6bc7722e3daa8354c50bcb52f4837da5e9b6a # v3.8.1
 
       - name: Build deterministic release tarball and sign with Cosign
+        id: prep
         env:
           GH_TOKEN: ${{ github.token }}
           RELEASE_TAG: ${{ github.event.release.tag_name || inputs.tag }}
@@ -44,11 +47,33 @@ jobs:
           ARCHIVE="${RELEASE_TAG}-source.tar.gz"
           git archive --format=tar.gz --prefix="release-${RELEASE_TAG}/" -o "${ARCHIVE}" "${RELEASE_TAG}"
           sha256sum "${ARCHIVE}" > SHA256SUMS.txt
-          cosign sign-blob --yes             --output-signature "${ARCHIVE}.sig"             --output-certificate "${ARCHIVE}.pem"             --bundle "${ARCHIVE}.sigstore.json"             "${ARCHIVE}"
-          cosign sign-blob --yes             --output-signature "SHA256SUMS.txt.sig"             --output-certificate "SHA256SUMS.txt.pem"             --bundle "SHA256SUMS.txt.sigstore.json"             SHA256SUMS.txt
-          gh release upload "${RELEASE_TAG}"             "${ARCHIVE}" "${ARCHIVE}.sig" "${ARCHIVE}.pem" "${ARCHIVE}.sigstore.json"             SHA256SUMS.txt SHA256SUMS.txt.sig SHA256SUMS.txt.pem SHA256SUMS.txt.sigstore.json             --clobber
+          cosign sign-blob --yes \
+            --output-signature "${ARCHIVE}.sig" \
+            --output-certificate "${ARCHIVE}.pem" \
+            --bundle "${ARCHIVE}.sigstore.json" \
+            "${ARCHIVE}"
+          cosign sign-blob --yes \
+            --output-signature "SHA256SUMS.txt.sig" \
+            --output-certificate "SHA256SUMS.txt.pem" \
+            --bundle "SHA256SUMS.txt.sigstore.json" \
+            SHA256SUMS.txt
+          gh release upload "${RELEASE_TAG}" \
+            "${ARCHIVE}" "${ARCHIVE}.sig" "${ARCHIVE}.pem" "${ARCHIVE}.sigstore.json" \
+            SHA256SUMS.txt SHA256SUMS.txt.sig SHA256SUMS.txt.pem SHA256SUMS.txt.sigstore.json \
+            --clobber
+          HASHES=$(sha256sum "${ARCHIVE}" | base64 -w0)
+          echo "tag=${RELEASE_TAG}" >> "$GITHUB_OUTPUT"
+          echo "hashes=${HASHES}" >> "$GITHUB_OUTPUT"
 
-      - name: Generate SLSA v1.0 Build Provenance Attestation
-        uses: actions/attest-build-provenance@e8998f949152b193b063cb0ec769d69d929409be # v2
-        with:
-          subject-path: SHA256SUMS.txt
+  provenance:
+    needs: [sign-release]
+    permissions:
+      actions: read
+      id-token: write
+      contents: write
+    uses: slsa-framework/slsa-github-generator/.github/workflows/generator_generic_slsa3.yml@v2.1.0
+    with:
+      base64-subjects: ${{ needs.sign-release.outputs.hashes }}
+      upload-assets: true
+      upload-tag-name: ${{ needs.sign-release.outputs.tag }}
+      provenance-name: ${{ needs.sign-release.outputs.tag }}-source.tar.gz.intoto.jsonl
