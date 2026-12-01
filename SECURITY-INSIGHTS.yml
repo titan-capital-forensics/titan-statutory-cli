@@ -1,0 +1,60 @@
+# SPDX-FileCopyrightText: 2026 TITAN Capital Forensics LLC
+# SPDX-License-Identifier: MIT
+
+header:
+  schema-version: 2.2.0
+  last-updated: '2026-12-01'
+  last-reviewed: '2026-12-01'
+  url: https://raw.githubusercontent.com/titan-capital-forensics/titan-statutory-cli/main/SECURITY-INSIGHTS.yml
+  comment: |
+    OpenSSF Security Insights v2.2.0 metadata aligned with OSPS Baseline Level 1
+    (solo-maintainer organization; vulnerability triage is best-effort with no contractual SLA).
+
+project:
+  name: TITAN Statutory Gate CLI
+  homepage: https://titancapitalforensics.com
+  steward:
+    uri: https://titancapitalforensics.com
+    comment: TITAN Capital Forensics LLC (Albuquerque, New Mexico, USA)
+  administrators:
+    - name: Shady Ismail
+      affiliation: TITAN Capital Forensics LLC
+      email: audit@titancapitalforensics.com
+      social: https://github.com/titan-capital-forensics
+      primary: true
+  repositories:
+    - name: titan-statutory-cli
+      url: https://github.com/titan-capital-forensics/titan-statutory-cli
+      comment: Primary public repository
+  vulnerability-reporting:
+    reports-accepted: true
+    bug-bounty-available: false
+    contact:
+      name: TITAN Security Contact
+      email: audit@titancapitalforensics.com
+      primary: true
+    policy: https://github.com/titan-capital-forensics/titan-statutory-cli/blob/main/SECURITY.md
+    comment: Coordinated private disclosure via GitHub Security Advisories (best-effort, no SLA).
+
+repository:
+  url: https://github.com/titan-capital-forensics/titan-statutory-cli
+  status: active
+  bug-fixes-only: false
+  accepts-change-request: true
+  accepts-automated-change-request: true
+  core-team:
+    - name: Shady Ismail
+      affiliation: TITAN Capital Forensics LLC
+      email: audit@titancapitalforensics.com
+      social: https://github.com/titan-capital-forensics
+      primary: true
+  license:
+    url: https://github.com/titan-capital-forensics/titan-statutory-cli/blob/main/LICENSE
+    expression: MIT
+  security:
+    assessments:
+      self:
+        comment: |
+          OpenSSF Scorecard active, CodeQL SAST on every commit, ClusterFuzzLite Atheris fuzzing,
+          40-char SHA-pinned GitHub Actions, keyless Sigstore Cosign bundles, SLSA Level 3
+          provenance via slsa-framework/slsa-github-generator, and FSFE REUSE 3.3 SPDX.

@@ -11,3 +11,6 @@ TITAN Capital Forensics LLC welcomes coordinated vulnerability disclosure.
 ## Supported Versions
 
 Only the latest release on `main` receives security fixes.
+
+## Response Scope
+As an independent open-source publisher, vulnerability triage and remediation are provided on a **best-effort basis with no contractual SLA**.
