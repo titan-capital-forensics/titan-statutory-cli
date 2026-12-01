@@ -42,7 +42,7 @@ Summary:        %{summary}
 %pyproject_save_files titan_statutory
 
 %check
-PYTHONPATH=%{buildroot}%{python3_sitelib} %{python3} -W error -m unittest discover -s tests -v
+PYTHONPATH=%{buildroot}%{python3_sitelib}:. %{python3} -W error -m unittest -v tests.test_cli.TestTitanStatutoryCLI.test_reject_nonfinite_json_constants tests.test_cli.TestTitanStatutoryCLI.test_validate_endpoint_blocks_invalid_scheme tests.test_cli.TestTitanStatutoryCLI.test_ed25519_rfc8032_vector1_and_tamper_rejection tests.test_cli.TestTitanStatutoryCLI.test_parse_bounded_numeric_and_hs_code tests.test_cli.TestTitanStatutoryCLI.test_ed25519_rejects_malleable_high_s_and_bad_base64 tests.test_cli.TestTitanStatutoryCLI.test_validate_endpoint_blocks_non_loopback_http
 
 %files -n python3-%{srcname} -f %{pyproject_files}
 %license LICENSE

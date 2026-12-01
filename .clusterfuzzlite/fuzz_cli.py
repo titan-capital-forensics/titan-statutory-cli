@@ -6,9 +6,9 @@ import sys
 import atheris
 
 with atheris.instrument_imports():
-    from titan_statutory.cli import verify_ed25519, validate_endpoint, parse_cli_args
+    from titan_statutory.cli import CliUsageError, verify_ed25519, validate_endpoint, parse_cli_args
 
-_EXPECTED_ERRORS = (ValueError, TypeError, SystemExit, OverflowError)
+_EXPECTED_ERRORS = (CliUsageError, ValueError, TypeError, SystemExit, OverflowError)
 
 
 def TestOneInput(data: bytes) -> None:
