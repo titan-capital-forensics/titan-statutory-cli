@@ -33,6 +33,7 @@ Summary:        %{summary}
 
 %prep
 %autosetup -n %{srcname}-%{version}
+sed -i '1{/^#!/d}' titan_statutory/cli.py
 
 %build
 %pyproject_wheel
