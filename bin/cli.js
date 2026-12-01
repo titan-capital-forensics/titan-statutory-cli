@@ -552,6 +552,7 @@ function sendJsonRpc(endpointUrl, rpcPayload, timeoutMs) {
           "User-Agent": USER_AGENT,
           "Connection": "close",
         },
+        ...(endpointUrl.protocol === "https:" ? { minVersion: "TLSv1.2", rejectUnauthorized: true } : {}),
         signal: controller.signal,
       },
       (res) => {
@@ -769,6 +770,7 @@ module.exports = {
   CLI_VERSION,
   DEFAULT_AUTHORITY_PUBKEY_B64,
   verifyEd25519,
+  validateEndpoint,
   parseCliArgs,
   runCli,
 };

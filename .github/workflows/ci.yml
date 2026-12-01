@@ -18,7 +18,7 @@ jobs:
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        node-version: ["18", "20", "22"]
+        node-version: ["20", "22", "24"]
     steps:
       - name: Checkout repository
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
@@ -30,9 +30,9 @@ jobs:
           node-version: ${{ matrix.node-version }}
       - name: Verify Node CLI (zero dependencies)
         run: |
-          node --check bin/cli.js
-          node bin/cli.js --version
-          node bin/cli.js catalog
+          node --throw-deprecation --check bin/cli.js
+          node --throw-deprecation --test tests/cli.test.js
+          npm test
 
   python-verify:
     runs-on: ubuntu-latest
@@ -50,8 +50,9 @@ jobs:
           python-version: ${{ matrix.python-version }}
       - name: Run Python CLI and unit test suite (zero dependencies)
         run: |
-          PYTHONPATH=. python -m unittest discover -s tests -v
-          PYTHONPATH=. python -c "import titan_statutory.cli as c; c.main(['--version'])"
+          python -W error -m py_compile titan_statutory/cli.py tests/test_cli.py
+          PYTHONPATH=. python -W error -m unittest discover -s tests -v
+          PYTHONPATH=. python -W error -c "import titan_statutory.cli as c; c.main(['--version'])"
           PYTHONPATH=. python -c "import titan_statutory.cli as c; c.main(['catalog'])"
 
   reuse-compliance:

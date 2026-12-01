@@ -5,6 +5,7 @@ This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ## [Unreleased]
 ### Security & Assurance
+- Enforced explicit `TLSv1.2+` minimum floor on HTTPS clients (`bin/cli.js` and `titan_statutory/cli.py`), added OpenSSL-backed `cryptography` Ed25519 preference with zero-dependency fallback, added zero-dependency Node.js `node:test` suite (`tests/cli.test.js`) plus `S >= L` malleability & non-loopback HTTP tests, added explicit Test Policy in `CONTRIBUTING.md`, and enabled strict `-W error` / `--throw-deprecation` CI checks.
 - Pinned all GitHub Actions to immutable 40-character commit SHAs.
 - Added CodeQL SAST (`python` & `javascript-typescript`), ClusterFuzzLite Atheris fuzzing, keyless Sigstore Cosign release signing, and SLSA Level 3 (`.intoto.jsonl`) provenance.
 - Added FSFE REUSE 3.3 SPDX licensing compliance (`REUSE.toml` + `LICENSES/MIT.txt`).
