@@ -36,17 +36,19 @@ class TestTitanStatutoryCLI(unittest.TestCase):
             cli.validate_endpoint('javascript:alert(1)')
 
     def test_ed25519_rfc8032_vector1_and_tamper_rejection(self):
-        # RFC 8032 Section 7.1 TEST 1 (empty message)
-        pk = bytes.fromhex('d75a980182b10ab7d54bfed3c964073a0ee172f3daa62325af021a68f707511a')
-        sig = bytes.fromhex(
+        # RFC 8032 Section 7.1 TEST 1 (empty message), strict base64 API
+        pk_raw = bytes.fromhex('d75a980182b10ab7d54bfed3c964073a0ee172f3daa62325af021a68f707511a')
+        sig_raw = bytes.fromhex(
             'e5564300c360ac729086e2cc806e828a84877f1eb8e5d974d873e06522490155'
             '5fb8821590a33bacc61e39701cf9b46bd25bf5f0595bbe24655141438e7a100b'
         )
-        self.assertTrue(cli.verify_ed25519(b'', sig, pk))
-        bad_sig = bytearray(sig)
+        pk_b64 = base64.b64encode(pk_raw).decode('ascii')
+        sig_b64 = base64.b64encode(sig_raw).decode('ascii')
+        self.assertTrue(cli.verify_ed25519(b'', sig_b64, pk_b64))
+        bad_sig = bytearray(sig_raw)
         bad_sig[0] ^= 0x01
-        self.assertFalse(cli.verify_ed25519(b'', bytes(bad_sig), pk))
-        self.assertFalse(cli.verify_ed25519(b'tampered', sig, pk))
+        self.assertFalse(cli.verify_ed25519(b'', base64.b64encode(bytes(bad_sig)).decode('ascii'), pk_b64))
+        self.assertFalse(cli.verify_ed25519(b'tampered', sig_b64, pk_b64))
 
     def test_parse_bounded_numeric_and_hs_code(self):
         self.assertEqual(cli.parse_bounded_int('--days', '15', 0, 365), 15)
