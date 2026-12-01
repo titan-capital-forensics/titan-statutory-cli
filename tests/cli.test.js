@@ -13,18 +13,18 @@ const cli = require("../bin/cli.js");
 const CLI_PATH = path.join(__dirname, "..", "bin", "cli.js");
 
 test("CLI --version and catalog exit cleanly with deterministic output", () => {
-  const v = spawnSync(process.execPath, [CLI_PATH, "--version"], { encoding: "utf8" });
+  const v = spawnSync(process.execPath, ["--throw-deprecation", CLI_PATH, "--version"], { encoding: "utf8" });
   assert.equal(v.status, 0);
   assert.match(v.stdout, /0\.2\.1/);
 
-  const cat = spawnSync(process.execPath, [CLI_PATH, "catalog", "--json"], { encoding: "utf8" });
+  const cat = spawnSync(process.execPath, ["--throw-deprecation", CLI_PATH, "catalog", "--json"], { encoding: "utf8" });
   assert.equal(cat.status, 0);
   const parsed = JSON.parse(cat.stdout);
   assert.ok(Array.isArray(parsed.tools) && parsed.tools.length >= 5);
 });
 
 test("CLI returns deterministic exit code 2 on invalid arguments", () => {
-  const bad = spawnSync(process.execPath, [CLI_PATH, "nonexistent-subcommand"], { encoding: "utf8" });
+  const bad = spawnSync(process.execPath, ["--throw-deprecation", CLI_PATH, "nonexistent-subcommand"], { encoding: "utf8" });
   assert.equal(bad.status, 2);
 });
 
