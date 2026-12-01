@@ -1,0 +1,88 @@
+# SPDX-FileCopyrightText: 2026 TITAN Capital Forensics LLC
+# SPDX-License-Identifier: MIT
+name: Reproducible Dual-Build (Python + Node) & Deterministic SBOM
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  dual-build-diffoscope-sbom:
+    name: Dual-Build diffoscope==0 (PyPI + npm) & SBOM
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "22"
+
+      - name: Install fully pinned build toolchain and diffoscope
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq diffoscope
+          python -m pip install --no-cache-dir --no-deps --only-binary=:all:             build==1.2.2.post1 pyproject-hooks==1.2.0 packaging==24.2             setuptools==75.8.0 wheel==0.45.1
+
+      - name: Run offline FIPS 180-4 / ACVP-format digest vectors
+        run: |
+          python -m unittest discover -s tests -p "test_acvp_digest_vectors.py" -v
+
+      - name: Deterministic Dual-Build (Python wheel/src + npm pack + SBOM) & diffoscope==0
+        run: |
+          set -euo pipefail
+          export SOURCE_DATE_EPOCH="$(git log -1 --pretty=%ct)"
+          export TZ=UTC
+          export LC_ALL=C
+          export PYTHONHASHSEED=0
+          umask 022
+
+          PKG_NAME="$(python -c 'import tomllib; print(tomllib.load(open("pyproject.toml","rb"))["project"]["name"])')"
+          PKG_VER="$(python -c 'import tomllib; print(tomllib.load(open("pyproject.toml","rb"))["project"]["version"])')"
+          rm -rf /tmp/repro-a /tmp/repro-b
+          mkdir -p /tmp/repro-a/dist /tmp/repro-b/dist
+
+          git archive --format=tar HEAD | tar -x -C /tmp/repro-a
+          find /tmp/repro-a -exec touch -d "@${SOURCE_DATE_EPOCH}" {} +
+          git archive --format=tar --prefix="${PKG_NAME}-${PKG_VER}/" HEAD | gzip -n -9 > "/tmp/repro-a/dist/${PKG_NAME}-${PKG_VER}.tar.gz"
+          (
+            cd /tmp/repro-a
+            python -m build --wheel --no-isolation --outdir /tmp/repro-a/dist
+            npm pack --pack-destination /tmp/repro-a/dist --silent
+            python scripts/generate_deterministic_sbom.py /tmp/repro-a/dist "$PKG_VER" /tmp/repro-a/dist/sbom.cdx.json
+          )
+
+          sleep 2
+
+          git archive --format=tar HEAD | tar -x -C /tmp/repro-b
+          find /tmp/repro-b -exec touch -d "@${SOURCE_DATE_EPOCH}" {} +
+          git archive --format=tar --prefix="${PKG_NAME}-${PKG_VER}/" HEAD | gzip -n -9 > "/tmp/repro-b/dist/${PKG_NAME}-${PKG_VER}.tar.gz"
+          (
+            cd /tmp/repro-b
+            python -m build --wheel --no-isolation --outdir /tmp/repro-b/dist
+            npm pack --pack-destination /tmp/repro-b/dist --silent
+            python scripts/generate_deterministic_sbom.py /tmp/repro-b/dist "$PKG_VER" /tmp/repro-b/dist/sbom.cdx.json
+          )
+
+          for f in /tmp/repro-a/dist/*; do
+            base="$(basename "$f")"
+            echo "Verifying byte-for-byte determinism for $base ..."
+            cmp -s "/tmp/repro-a/dist/$base" "/tmp/repro-b/dist/$base" || {
+              diffoscope "/tmp/repro-a/dist/$base" "/tmp/repro-b/dist/$base"
+              exit 1
+            }
+            diffoscope "/tmp/repro-a/dist/$base" "/tmp/repro-b/dist/$base"
+            sha256sum "/tmp/repro-a/dist/$base"
+          done
