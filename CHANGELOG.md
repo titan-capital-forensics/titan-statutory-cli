@@ -4,6 +4,13 @@ All notable changes to `@titan-capital-forensics/statutory-cli` (`titan-statutor
 This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+
+### Added
+- Deterministic distro packaging recipes (`flake.nix`, `flake.lock`, `packaging/nixpkgs/package.nix`, `packaging/debian/`, `packaging/fedora/python-titan-statutory-gate.spec`, `packaging/homebrew/titan-statutory-cli.rb`, experimental `packaging/guix/guix.scm`) and `COMPATIBILITY_MATRIX.md`.
+- CI packaging verification workflow (`.github/workflows/packaging-matrix.yml`) verifying real Nix builds, Debian `.deb` (`lintian`), Fedora `.noarch.rpm` (`rpmlint`), Homebrew syntax, and Guix S-expressions.
+- Hardened ClusterFuzzLite Atheris harness with deterministic seed corpus and gated `packaging/oss-fuzz/` readiness pack.
+
+## [Unreleased]
 ### Security & Assurance
 - Enforced explicit `TLSv1.2+` minimum floor on HTTPS clients (`bin/cli.js` and `titan_statutory/cli.py`), added OpenSSL-backed `cryptography` Ed25519 preference with zero-dependency fallback, added zero-dependency Node.js `node:test` suite (`tests/cli.test.js`) plus `S >= L` malleability & non-loopback HTTP tests, added explicit Test Policy in `CONTRIBUTING.md`, and enabled strict `-W error` / `--throw-deprecation` CI checks.
 - Pinned all GitHub Actions to immutable 40-character commit SHAs.
