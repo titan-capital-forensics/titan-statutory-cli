@@ -1,0 +1,5 @@
+titan-statutory-gate (0.2.1) unstable; urgency=medium
+
+  * Deterministic Debian 13 (Trixie) packaging for titan-statutory-gate v0.2.1.
+
+ -- TITAN Capital Forensics LLC <audit@titancapitalforensics.com>  Tue, 01 Dec 2026 19:00:00 +0000

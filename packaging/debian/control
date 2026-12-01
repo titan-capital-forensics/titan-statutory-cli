@@ -1,0 +1,24 @@
+Source: titan-statutory-gate
+Section: utils
+Priority: optional
+Maintainer: TITAN Capital Forensics LLC <audit@titancapitalforensics.com>
+Build-Depends:
+ debhelper-compat (= 13),
+ dh-sequence-python3,
+ pybuild-plugin-pyproject,
+ python3-all,
+ python3-setuptools,
+ python3-wheel,
+Standards-Version: 4.7.0
+Homepage: https://titancapitalforensics.com
+Rules-Requires-Root: no
+
+Package: python3-titan-statutory-gate
+Architecture: all
+Depends:
+ ${misc:Depends},
+ ${python3:Depends},
+Description: Zero-dependency statutory applicability diagnostics CLI
+ TITAN Statutory Gate CLI provides zero-dependency statutory applicability
+ diagnostics and pure-Python RFC 8032 Ed25519 receipt verification for US,
+ EU, and UAE compliance workflows.
