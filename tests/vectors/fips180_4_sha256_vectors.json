@@ -1,0 +1,26 @@
+{
+  "schema_version": "1.0.0",
+  "legal_notice": "Offline vendored NIST FIPS 180-4 / ACVP-format SHA-256 test vectors. Passing these tests verifies deterministic SHA-256 computation against published NIST reference vectors; it does NOT claim NIST CMVP/ACVP laboratory validation.",
+  "sha256_fips180_4_vectors": [
+    {
+      "id": "FIPS180-4-SHA256-EMPTY",
+      "msg_utf8": "",
+      "expected_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "id": "FIPS180-4-SHA256-ABC",
+      "msg_utf8": "abc",
+      "expected_sha256": "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"
+    },
+    {
+      "id": "FIPS180-4-SHA256-448BIT-TWO-BLOCK",
+      "msg_utf8": "abcdbcdecdefdefgefghfghighijhijkijkljklmklmnlmnomnopnopq",
+      "expected_sha256": "248d6a61d20638b8e5c026930c3e6039a33ce45964ff2167f6ecedd419db06c1"
+    },
+    {
+      "id": "FIPS180-4-SHA256-896BIT-THREE-BLOCK",
+      "msg_utf8": "abcdefghbcdefghicdefghijdefghijkefghijklfghijklmghijklmnhijklmnoijklmnopjklmnopqklmnopqrlmnopqrsmnopqrstnopqrstu",
+      "expected_sha256": "cf5b16a778af8380036ce59e7b0492370b249b11e8f07a51afac45037afee9d1"
+    }
+  ]
+}
