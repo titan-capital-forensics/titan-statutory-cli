@@ -1,0 +1,25 @@
+# SPDX-FileCopyrightText: 2026 TITAN Capital Forensics LLC
+# SPDX-License-Identifier: MIT
+#
+# Orthogonal ownership boundaries for titan-statutory-cli.
+# Branch protection does not block solo merges while bus_factor = 1.
+
+# Python & Node.js CLI implementations
+/titan_statutory/               @shady-ismail-titan
+/bin/                           @shady-ismail-titan
+
+# Tests & fuzzing
+/tests/                         @shady-ismail-titan
+/.clusterfuzzlite/              @shady-ismail-titan
+
+# Documentation & governance
+/docs/                          @shady-ismail-titan
+/GOVERNANCE.md                  @shady-ismail-titan
+/MAINTAINERS.md                 @shady-ismail-titan
+/CUSTODIAN.md                   @shady-ismail-titan
+/SECURITY.md                    @shady-ismail-titan
+/SECURITY-INSIGHTS.yml          @shady-ismail-titan
+
+# Release verification & CI workflows
+/scripts/                       @shady-ismail-titan
+/.github/workflows/             @shady-ismail-titan
