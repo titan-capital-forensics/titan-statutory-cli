@@ -1,0 +1,26 @@
+# SPDX-FileCopyrightText: 2026 TITAN Capital Forensics LLC
+#
+# SPDX-License-Identifier: MIT
+
+cff-version: 1.2.0
+title: "TITAN Statutory Gate CLI"
+message: "If you reference this software in technical audits or research, please cite it using the metadata and Software Heritage SWHID below."
+type: software
+authors:
+  - name: "TITAN Capital Forensics LLC"
+    city: "Albuquerque"
+    country: "US"
+    website: "https://titancapitalforensics.com"
+  - family-names: "Ismail"
+    given-names: "Shady"
+    orcid: "https://orcid.org/0009-0005-3920-2333"
+version: "0.2.1"
+date-released: "2026-12-01"
+license: "MIT"
+repository-code: "https://github.com/titan-capital-forensics/titan-statutory-cli"
+url: "https://titancapitalforensics.com"
+abstract: "Zero-dependency statutory applicability diagnostics and RFC 8032 Ed25519 cryptographic verification CLI (Node.js and Python parity)."
+identifiers:
+  - type: swh
+    value: "swh:1:snp:943c79c371eef7d8f07d783320cebab1d9d4370e"
+    description: "UNESCO / Inria Software Heritage permanent archival snapshot (ISO/IEC 18670:2025)"
