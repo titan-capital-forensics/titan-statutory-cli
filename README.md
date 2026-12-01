@@ -7,7 +7,7 @@ Zero-dependency statutory applicability diagnostics CLI published by **TITAN Cap
 ## Security & Portability Architecture
 - **Dual Standalone Implementations (`100%` Parity)**:
   - **Node.js (`bin/cli.js`)**: Pure built-in `node:https` / `node:http` + `AbortController` (`10s` hard wall-clock timeout) + `<= 2 MiB` streaming body ceiling + `node:crypto` Ed25519 signature verification. Zero external npm packages and zero Python dependency.
-  - **Python (`titan_statutory/cli.py`)**: Pure Python standard library (`http.client`, `ssl`, `decimal`, `hashlib`) + pure-stdlib RFC 8032 Ed25519 verification + `10s` wall-clock timeout + `<= 2 MiB` streaming body ceiling. Zero external PyPI packages and zero Node.js dependency.
+  - **Python (`titan_statutory/cli.py`)**: Pure Python standard library (`http.client`, `ssl` with explicit `TLSv1.2+` minimum & default certificate verification, `decimal`, `hashlib`), automatically preferring the standard OpenSSL-backed `cryptography` library for Ed25519 verification when installed with a zero-dependency RFC 8032 public-key verifier fallback + `10s` wall-clock timeout + `<= 2 MiB` streaming body ceiling.
 - **Deterministic Exit Codes**:
   - `0`: Success (`--help`, `--version`, or verified diagnostic execution)
   - `2`: Invalid CLI argument, missing required flag, or out-of-bounds parameter
@@ -34,6 +34,16 @@ python3 -m pip install .
 titan-statutory --version
 titan-statutory catalog
 ```
+
+## Global CLI Flags & Interface Reference
+| Flag / Command | Input / Type | Behavior |
+|---|---|---|
+| `catalog` | Subcommand | Prints all supported statutory diagnostic tools (human text or `--json` schema `{ "tools": [...] }`). |
+| `--json` | Boolean flag | Emits machine-readable JSON diagnostics to `stdout`. |
+| `--endpoint <url>` | `https://...` (or loopback `http://127.0.0.1`) | Overrides remote MCP JSON-RPC endpoint; enforces `TLSv1.2+` with certificate verification and rejects non-loopback plaintext HTTP. |
+| `--verify-signature` | Boolean flag | Fails closed (`exit 3`) unless response carries a valid canonical RFC 8032 Ed25519 signature (`S < L`). |
+| `--pubkey <base64>` | 32-byte Base64 | Overrides the default 32-byte Ed25519 authority public key. |
+| `--version` / `--help` | Boolean flag | Prints version (`0.2.1`) or complete flag reference (`exit 0`). |
 
 ## Usage Examples
 ```bash

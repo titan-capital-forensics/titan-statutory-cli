@@ -237,6 +237,21 @@ def verify_ed25519(
         s_int = int.from_bytes(sig_raw[32:], "little")
         if s_int >= _ED_L:
             return False
+        try:
+            from cryptography.exceptions import InvalidSignature, UnsupportedAlgorithm
+            from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
+        except ImportError:
+            pass
+        else:
+            try:
+                Ed25519PublicKey.from_public_bytes(pub_raw).verify(sig_raw, msg_bytes)
+                return True
+            except UnsupportedAlgorithm:
+                pass
+            except InvalidSignature:
+                return False
+            except Exception:
+                return False
         a_pt = _ed_point_decompress(pub_raw)
         r_pt = _ed_point_decompress(r_bytes)
         if a_pt is None or r_pt is None:
@@ -663,6 +678,7 @@ def send_json_rpc(endpoint: ParsedEndpoint, rpc_payload: Dict[str, Any], timeout
     try:
         if endpoint.scheme == "https":
             ctx = ssl.create_default_context()
+            ctx.minimum_version = ssl.TLSVersion.TLSv1_2
             conn = http.client.HTTPSConnection(
                 endpoint.host,
                 endpoint.port,

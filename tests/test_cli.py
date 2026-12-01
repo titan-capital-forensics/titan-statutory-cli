@@ -58,5 +58,23 @@ class TestTitanStatutoryCLI(unittest.TestCase):
         with self.assertRaises(Exception):
             cli.validate_hs_cn_code('INVALID!')
 
+
+    def test_ed25519_rejects_malleable_high_s_and_bad_base64(self):
+        pk_raw = bytes.fromhex('d75a980182b10ab7d54bfed3c964073a0ee172f3daa62325af021a68f707511a')
+        sig_raw = bytearray(bytes.fromhex(
+            'e5564300c360ac729086e2cc806e828a84877f1eb8e5d974d873e06522490155'
+            '5fb8821590a33bacc61e39701cf9b46bd25bf5f0595bbe24655141438e7a100b'
+        ))
+        sig_raw[32:] = b'\xff' * 32
+        pk_b64 = base64.b64encode(pk_raw).decode('ascii')
+        self.assertFalse(cli.verify_ed25519(b'', base64.b64encode(bytes(sig_raw)).decode('ascii'), pk_b64))
+        self.assertFalse(cli.verify_ed25519(b'', 'not-valid-b64', pk_b64))
+
+    def test_validate_endpoint_blocks_non_loopback_http(self):
+        loop = cli.validate_endpoint('http://127.0.0.1:8080/mcp')
+        self.assertEqual(loop.scheme, 'http')
+        with self.assertRaises(Exception):
+            cli.validate_endpoint('http://example.com/mcp')
+
 if __name__ == '__main__':
     unittest.main()

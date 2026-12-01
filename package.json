@@ -12,10 +12,10 @@
     "LICENSE"
   ],
   "engines": {
-    "node": ">=18.0.0"
+    "node": ">=20.0.0"
   },
   "scripts": {
-    "test": "node bin/cli.js --version && node bin/cli.js catalog"
+    "test": "node --throw-deprecation --test tests/cli.test.js"
   },
   "keywords": [
     "titan-capital-forensics",
