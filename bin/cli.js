@@ -14,8 +14,10 @@
  * - Deterministic exit codes: 0 = success, 2 = invalid CLI argument, 3 = upstream/network error.
  */
 
+const fs = require("node:fs");
 const http = require("node:http");
 const https = require("node:https");
+const path = require("node:path");
 const crypto = require("node:crypto");
 const { URL } = require("node:url");
 
@@ -24,10 +26,18 @@ const DEFAULT_ENDPOINT = "https://mcp.titancapitalforensics.com/mcp";
 const DEFAULT_TIMEOUT_MS = 10000;
 const MAX_BODY_BYTES = 2 * 1024 * 1024; // 2 MiB hard streaming ceiling
 const MAX_ARG_BYTES = 4096;
-const DEFAULT_AUTHORITY_PUBKEY_B64 = "Ub3/lGEK5NXfeyoxdb11R7s06hPixx4FLnzHQyAPJnc=";
 const USER_AGENT = `titan-statutory-cli/${CLI_VERSION}`;
 
 const ED25519_SPKI_PREFIX = Buffer.from("302a300506032b6570032100", "hex");
+
+function loadDefaultAuthorityPubkeyB64() {
+  const pemPath = path.join(__dirname, "authority_pubkey.pem");
+  const pem = fs.readFileSync(pemPath, "utf8");
+  const der = crypto.createPublicKey(pem).export({ format: "der", type: "spki" });
+  return der.subarray(ED25519_SPKI_PREFIX.length).toString("base64");
+}
+
+const DEFAULT_AUTHORITY_PUBKEY_B64 = loadDefaultAuthorityPubkeyB64();
 
 const USAGE_TEXT = [
   "Usage: titan-statutory <command> [options]",
@@ -761,9 +771,13 @@ async function runCli(argv, env = process.env, io = { stdout: process.stdout, st
 }
 
 if (require.main === module) {
-  runCli(process.argv.slice(2), process.env).then((code) => {
-    process.exit(code);
-  });
+  runCli(process.argv.slice(2), process.env)
+    .then((code) => {
+      process.exit(code);
+    })
+    .catch(() => {
+      process.exit(3);
+    });
 }
 
 module.exports = {

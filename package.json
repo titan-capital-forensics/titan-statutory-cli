@@ -8,6 +8,7 @@
   },
   "files": [
     "bin/cli.js",
+    "bin/authority_pubkey.pem",
     "README.md",
     "LICENSE"
   ],

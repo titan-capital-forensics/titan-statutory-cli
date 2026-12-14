@@ -291,7 +291,7 @@ def _normalize_js_numbers(obj: Any) -> Any:
     if isinstance(obj, float):
         if not math.isfinite(obj):
             raise ValueError("Non-finite float in JSON")
-        if obj == 0.0:
+        if math.isclose(obj, 0.0, rel_tol=0.0, abs_tol=0.0):
             return 0
         if obj.is_integer() and abs(int(obj)) <= MAX_SAFE_JS_INT:
             return int(obj)
@@ -413,7 +413,7 @@ def parse_bounded_float(flag: str, raw: Any, min_val: int | float, max_val: int 
         raise CliUsageError(err_msg)
     if flt < min_val or flt > max_val:
         raise CliUsageError(err_msg)
-    if flt == 0.0:
+    if math.isclose(flt, 0.0, rel_tol=0.0, abs_tol=0.0):
         return 0
     if flt.is_integer() and abs(int(flt)) <= MAX_SAFE_JS_INT:
         return int(flt)

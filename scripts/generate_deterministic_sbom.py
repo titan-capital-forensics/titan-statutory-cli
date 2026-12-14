@@ -87,13 +87,23 @@ def build_sbom(dist_dir: Path, version: str, epoch: int) -> dict:
     }
 
 
+def _validate_cli_path(raw: str) -> Path:
+    if not raw or "\x00" in raw:
+        raise ValueError("Invalid CLI path")
+    resolved = Path(raw).resolve(strict=False)
+    root_dir = Path(os.path.abspath(os.sep)).resolve(strict=False)
+    if not resolved.is_relative_to(root_dir):
+        raise ValueError(f"Path outside filesystem root: {resolved}")
+    return resolved
+
+
 def main(argv: list[str]) -> int:
     if len(argv) != 4:
         sys.stderr.write("Usage: generate_deterministic_sbom.py <dist_dir> <version> <out_json>\n")
         return 2
-    dist_dir = Path(argv[1])
+    dist_dir = _validate_cli_path(argv[1])
     version = argv[2]
-    out_path = Path(argv[3])
+    out_path = _validate_cli_path(argv[3])
     epoch = int(os.environ.get("SOURCE_DATE_EPOCH", "0"))
     if epoch <= 0:
         sys.stderr.write("SOURCE_DATE_EPOCH must be set to a positive integer commit timestamp.\n")
