@@ -6,7 +6,7 @@ FROM gcr.io/oss-fuzz-base/base-builder-python@sha256:febf673cdf02b4bce82d4fcc62e
 RUN groupadd -r fuzz && useradd -r -g fuzz fuzz \
   && git clone --depth 1 https://github.com/titan-capital-forensics/titan-statutory-cli.git $SRC/titan-statutory-cli \
   && mkdir -p "$OUT" "$WORK" \
-  && chown -R fuzz:fuzz "$SRC" "$OUT" "$WORK"
+  && chown -R fuzz:fuzz "$OUT" "$WORK"
 WORKDIR $SRC/titan-statutory-cli
-COPY --chown=fuzz:fuzz build.sh $SRC/
+COPY build.sh $SRC/
 USER fuzz
