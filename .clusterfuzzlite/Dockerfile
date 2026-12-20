@@ -11,4 +11,4 @@ COPY .clusterfuzzlite/fuzz_cli.py .clusterfuzzlite/build.sh $SRC/titan-statutory
 COPY .clusterfuzzlite/corpus/ $SRC/titan-statutory-cli/.clusterfuzzlite/corpus/
 COPY .clusterfuzzlite/build.sh $SRC/
 WORKDIR $SRC/titan-statutory-cli
-USER fuzz
+# ClusterFuzzLite compile writes /usr/lib/libFuzzingEngine.a and requires root in this ephemeral builder image; fuzzers execute in base-runner.
